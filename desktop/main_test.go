@@ -3,6 +3,8 @@ package main
 import (
 	"strings"
 	"testing"
+
+	"peerway/internal/agent"
 )
 
 func TestInvitationHandoff(t *testing.T) {
@@ -21,11 +23,11 @@ func TestInvitationHandoff(t *testing.T) {
 }
 func TestOpenLocalWebOnly(t *testing.T) {
 	const host = "p-0123456789abcdef01234567.localhost"
-	if !localWeb.MatchString("http://" + host + ":12345/") {
+	if !agent.IsShareURL("http://photos-on-home-0123456789abcdef01234567.localhost:12345/") || !agent.IsShareURL("http://"+host+":12345/") {
 		t.Fatal("generated host rejected")
 	}
 	for _, s := range []string{"http://" + host + ".example.org:12345/", "http://127.0.0.1:12345/", "file:///tmp/test", "http://" + host + ":12345/?x"} {
-		if localWeb.MatchString(s) {
+		if agent.IsShareURL(s) {
 			t.Fatal("unexpected browser destination")
 		}
 	}

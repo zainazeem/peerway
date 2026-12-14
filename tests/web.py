@@ -121,13 +121,14 @@ def test(folder):
             start(role+".log",f"bin/hybrid-{role}","agent","--state",str(folder/role),
                   "--local","--dht-bootstrap",f"127.0.0.1:{bootstrap}")
         cli("host","service","add","--name","demo","--target",f"http://127.0.0.1:{app.server_port}")
-        link = cli("host","invite","--service","demo","--route","test")
+        link = cli("host","invite","--service","demo","--host","Home Server","--route","test")
         expect("host.log","Invitation ready test")
         wait_for(lambda: (folder/"client"/"join.sock").is_socket(),"client agent unavailable")
         cli("client","join","--route","browser",data=link.encode())
         url = cli("client","url","--route","browser")
         origin = urllib.parse.urlsplit(url)
-        assert origin.hostname.endswith(".localhost")
+        assert origin.hostname.startswith("demo-on-home-server-") and origin.hostname.endswith(".localhost")
+        legacy = origin.netloc.replace("demo-on-home-server-", "p-", 1)
         expect("client.log","HTTP ready browser")
         expect("host.log","DHT route announced test")
 
@@ -144,6 +145,13 @@ def test(folder):
         assert r.getheader("Set-Cookie")=="id=abc; Path=/; HttpOnly"
         r.read()
         print("PASS generated Host, origin checks, redirects, cookie scope",flush=True)
+        assert request("/",Host=legacy,Origin="http://"+origin.netloc).status==403
+        assert request("/",Origin="http://"+legacy).status==403
+        assert request("/",Host="wrong-"+origin.netloc).status==421
+        r=request("/path%2Fpart?a=1&b=2",Host=legacy,Origin="http://"+legacy)
+        assert r.status==302 and r.getheader("Location")=="http://"+legacy+"/login?next=%2F#next"
+        r.read()
+        print("PASS legacy bookmark and independent origin checks",flush=True)
         r=request("/events",ip="::1")
         assert r.readline()==b"data: first\n"
         release.set()

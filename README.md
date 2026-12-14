@@ -66,7 +66,7 @@ For an app already listening on port 2283, run the following on the server. Repl
 
 ```sh
 docker exec peerway peerway service add --name Photos --http http://127.0.0.1:2283
-docker exec peerway peerway invite Photos --label "Family laptop" --expires 24h
+docker exec peerway peerway invite Photos --host "Home Server" --label "Family laptop" --expires 24h
 ```
 
 Send the resulting **service invitation** privately. To manage services from your Mac instead, [pair the Mac as an administrator](docs/setup.md#remote-administration). An administrator can manage all of the host’s services and grants. Never send an admin link to someone who only needs one service.
@@ -112,6 +112,12 @@ peerway endpoint dev
 Point your application at the printed address. For example, if the shared service is SSH and the endpoint is `127.0.0.1:43210`, use `ssh -p 43210 username@127.0.0.1`. Keep the service’s usual login and host key checks.
 
 **Next time**, run `peerway share list` to find saved routes. Pairings survive restarts. Use `peerway open photos` or `peerway endpoint dev` again without rejoining. A `listening` route connects on first use. If a connection fails, run `peerway diagnostics` and see [troubleshooting](docs/setup.md#troubleshooting).
+
+## Bookmark a web app
+
+Bookmark the full `.localhost` address in your browser. It stays the same on that device across restarts and network changes as long as you keep the pairing. Peerway must be running.
+
+Builds from this branch include the service and host names from the invitation, for example `http://photos-on-home-server-a8f3c21d9e4b702f6158ac90.localhost:48231/`. The suffix keeps same-name shares separate. These names can appear in browser history and synced bookmarks. Older `p-…` bookmarks still work. Your browser may ask you to sign in again on the new address.
 
 ## Learn more
 
