@@ -2,9 +2,11 @@
 
 # Peerway
 
-Give someone access to a web app or a TCP service running on your machine. They open it through Peerway on their own device. You choose the service, issue a one-use invitation, and can revoke that device’s access at any time.
+**Share your self-hosted apps without publishing them to the internet.**
 
-For example, you can share a photo library on your home server with a family member. They can browse the library from another network without joining your VPN or opening a port on your router. Your other services stay private.
+Want to share your home photo library with a family member? Send them a one-use invitation. They open the library through Peerway on their device. You can revoke that device’s access at any time.
+
+Each service invitation grants access to one web app or TCP service. Both devices run Peerway. You don’t need a public URL, port forwarding, a shared VPN, or a Peerway account.
 
 **Public alpha · v0.9.0-alpha.1** · [Downloads and checksums](https://github.com/zainazeem/peerway/releases/tag/v0.9.0-alpha.1) · [Setup guide](docs/setup.md) · [Build and test](CONTRIBUTING.md)
 
@@ -19,7 +21,11 @@ For example, you can share a photo library on your home server with a family mem
 2. **Pair a device.** Send the invitation privately. The first device to redeem it creates its own key. The link expires, but the resulting access lasts until you revoke it.
 3. **Connect directly.** HyperDHT helps the devices find each other and Noise authenticates the pairing. Application data travels over an encrypted Hysteria connection. Web apps open on a dedicated `.localhost` address. TCP clients use a loopback port.
 
-Both devices run Peerway. There is no Peerway account, hosted control server, or public URL for your service. Peers can learn each other’s IP addresses. Peerway uses public discovery infrastructure even when the service is on your LAN.
+## Privacy and discoverability
+
+Peerway gives web crawlers no public URL to follow. If your app is reachable only through Peerway, internet scanners can’t browse its login page. Any public URL or port forwarding you’ve already set up stays in place until you remove it.
+
+Peerway has no hosted control server. It uses public discovery infrastructure even on your LAN. Discovery nodes can observe network addresses, and directly connected peers can learn each other’s IP addresses. **Peerway doesn’t provide anonymity or DDoS protection.** Someone who knows your public IP can still flood your internet connection.
 
 ## Install
 
