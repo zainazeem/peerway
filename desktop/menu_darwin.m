@@ -24,6 +24,20 @@ void createStatusMenu(void) {
         }
         statusItem.menu = menu;
         [menu release];
+
+        // Wails sets the regular activation policy during launch even with
+        // LSUIElement. Switch back once the menu can reopen the window.
+        [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
+        // Accessory apps have no application menu to handle Command-W.
+        [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown handler:^NSEvent *(NSEvent *event) {
+            if (NSApp.keyWindow &&
+                (event.modifierFlags & NSEventModifierFlagDeviceIndependentFlagsMask) == NSEventModifierFlagCommand &&
+                [event.charactersIgnoringModifiers isEqualToString:@"w"]) {
+                [NSApp.keyWindow performClose:nil];
+                return nil;
+            }
+            return event;
+        }];
     });
 }
 int loginStatus(void) {

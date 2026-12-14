@@ -12,7 +12,9 @@ shasum -a 256 Peerway-macOS-arm64.zip
 
 **This alpha has an ad-hoc signature and no Apple notarization.** If macOS blocks it, review [Apple’s guidance for opening apps](https://support.apple.com/en-us/102445). Only proceed if you trust the source and have verified the download. You can also [build from source](../CONTRIBUTING.md). Keep system-wide security protections enabled.
 
-Closing the window keeps the agent in the menu bar. Quitting Peerway stops an agent the app started. A Mac hosting a service needs to stay awake and connected. An administrator’s Mac can go offline while a remote server continues sharing.
+Peerway runs in the menu bar without a Dock icon. Click the red close button or press **⌘W** to hide the window and keep your connections running. Click the link icon in the menu bar and choose **Show Peerway** to reopen it. **Quit Peerway** stops an agent the app started.
+
+A Mac hosting a service needs to stay awake and connected. An administrator’s Mac can go offline while a remote server continues sharing.
 
 ## Unraid
 
