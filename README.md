@@ -19,7 +19,7 @@ Each service invitation grants access to one web app or TCP service. Both device
 
 1. **Choose a service.** A host maps a friendly name to a fixed HTTP(S) origin or TCP address. The recipient cannot choose a different destination.
 2. **Pair a device.** Send the invitation privately. The first device to redeem it creates its own key. The link expires, but the resulting access lasts until you revoke it.
-3. **Connect directly.** HyperDHT helps the devices find each other and Noise authenticates the pairing. Application data travels over an encrypted Hysteria connection. Web apps open on a dedicated `.localhost` address. TCP clients use a loopback port.
+3. **Connect directly.** [HyperDHT](https://github.com/holepunchto/hyperdht) helps the devices find each other. A [Noise](https://noiseprotocol.org/) handshake authenticates the peers. Application data travels over an encrypted [Hysteria](https://github.com/HyNetworks/hysteria) connection. Web apps open on a dedicated `.localhost` address. TCP clients use a loopback port.
 
 ## Privacy and discoverability
 
