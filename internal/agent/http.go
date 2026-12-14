@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -32,10 +33,47 @@ func httpOrigin(raw string) (*url.URL, error) {
 	return u, nil
 }
 
-func browserOrigin(public, address string) string {
+// Keep each pairing in one DNS label. The 96-bit suffix isolates even
+// identically named shares. The saved invitation labels never track renames.
+var nonSlug = regexp.MustCompile("[^a-z0-9]+")
+
+func slug(label, fallback string) string {
+	s := strings.Trim(nonSlug.ReplaceAllString(strings.ToLower(label), "-"), "-")
+	if s == "" {
+		return fallback
+	}
+	return s
+}
+
+func browserOrigin(public, address, service, host string) string {
+	if service == "" || host == "" {
+		return legacyOrigin(public, address)
+	}
+	s, h := slug(service, "service"), slug(host, "host")
+	// 63 bytes minus "-on-", "-" and 24 hex digits. Share unused space.
+	const budget = 34
+	s = strings.TrimRight(s[:min(len(s), max(budget/2, budget-len(h)))], "-")
+	h = strings.TrimRight(h[:min(len(h), budget-len(s))], "-")
+	return shareOrigin(public, address, s+"-on-"+h)
+}
+
+var localShareURL = regexp.MustCompile(`^http://(p|[a-z0-9][a-z0-9-]*-on-[a-z0-9][a-z0-9-]*)-[a-f0-9]{24}\.localhost:([1-9][0-9]{0,4})/$`)
+
+// IsShareURL constrains browser launches by the desktop and CLI, including
+// replies from older agents that use only the pairing hash.
+func IsShareURL(raw string) bool {
+	m := localShareURL.FindStringSubmatch(raw)
+	return m != nil && len(m[1]) <= 38 && !strings.Contains(m[1], "--") && validAddress("client", "127.0.0.1:"+m[2])
+}
+
+func legacyOrigin(public, address string) string {
+	return shareOrigin(public, address, "p")
+}
+
+func shareOrigin(public, address, prefix string) string {
 	sum := sha256.Sum256([]byte("peerway/http/" + public))
 	_, port, _ := net.SplitHostPort(address)
-	return fmt.Sprintf("http://p-%x.localhost:%s", sum[:12], port)
+	return fmt.Sprintf("http://%s-%x.localhost:%s", prefix, sum[:12], port)
 }
 
 func sameOrigin(u, origin *url.URL) bool {
@@ -188,13 +226,13 @@ func hostHTTP(target string) (*pipeListener, func(), error) {
 }
 
 func browserGateway(ctx context.Context, r route, ipv4 net.Listener, incoming chan<- net.Conn) (func(), error) {
-	origin, _ := url.Parse(browserOrigin(r.Keys.PublicKey, r.Address))
+	origin, _ := url.Parse(browserOrigin(r.Keys.PublicKey, r.Address, r.Service, r.Host))
 	wire, _ := url.Parse(wireOrigin)
 	ipv6, err := net.Listen("tcp6", net.JoinHostPort("::1", origin.Port()))
 	if err != nil {
 		return nil, err
 	}
-	handler, release := proxy(origin, wire, func(call context.Context, _, _ string) (net.Conn, error) {
+	dial := func(call context.Context, _, _ string) (net.Conn, error) {
 		a, b := net.Pipe()
 		select {
 		case incoming <- b:
@@ -205,10 +243,26 @@ func browserGateway(ctx context.Context, r route, ipv4 net.Listener, incoming ch
 		a.Close()
 		b.Close()
 		return nil, net.ErrClosed
-	})
+	}
+	handler, release := proxy(origin, wire, dial)
+	// Serve old bookmarks on their original origin, preserving cookies and
+	// redirects. Each proxy still checks its own Host and Origin exactly.
+	legacy, _ := url.Parse(legacyOrigin(r.Keys.PublicKey, r.Address))
+	if legacy.Host != origin.Host {
+		old, closeOld := proxy(legacy, wire, dial)
+		current, closeCurrent := handler, release
+		handler = http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			if strings.EqualFold(req.Host, legacy.Host) {
+				old.ServeHTTP(w, req)
+				return
+			}
+			current.ServeHTTP(w, req)
+		})
+		release = func() { closeCurrent(); closeOld() }
+	}
 	srv := proxyServer(handler)
 	go srv.Serve(ipv4)
 	go srv.Serve(ipv6)
-	fmt.Println("HTTP ready", r.ID, origin.String()+"/")
+	fmt.Println("HTTP ready", r.ID)
 	return func() { srv.Close(); release() }, nil
 }

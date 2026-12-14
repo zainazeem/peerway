@@ -21,6 +21,7 @@ import (
 
 type route struct {
 	ID, Role, Address, Peer string
+	Host, Service           string
 	Keys                    routeKeys
 	HTTP                    bool
 }
@@ -169,7 +170,7 @@ func listRoutes(db *sql.DB, out io.Writer) error {
 			return err
 		}
 		if isHTTP {
-			address = browserOrigin(pub, address) + "/"
+			address = browserOrigin(pub, address, service, host) + "/"
 		}
 		if host != "" {
 			fmt.Fprintf(out, "%s %s %s %s %s %q %q\n", id, role, address, status, pub, host, service)
@@ -181,7 +182,9 @@ func listRoutes(db *sql.DB, out io.Writer) error {
 }
 
 func activeRoutes(db *sql.DB) (map[string]route, error) {
-	rows, err := db.Query("SELECT id,role,address,public,seed,peer,id IN (SELECT id FROM http_clients) FROM routes WHERE revoked_at IS NULL AND peer IS NOT NULL")
+	rows, err := db.Query(`SELECT id,role,address,public,seed,peer,id IN (SELECT id FROM http_clients),
+ coalesce(host,''),coalesce(service,'') FROM routes LEFT JOIN received USING(id)
+ WHERE revoked_at IS NULL AND peer IS NOT NULL`)
 	if err != nil {
 		return nil, err
 	}
@@ -191,7 +194,7 @@ func activeRoutes(db *sql.DB) (map[string]route, error) {
 		var r route
 		var seed []byte
 		var public string
-		if err := rows.Scan(&r.ID, &r.Role, &r.Address, &public, &seed, &r.Peer, &r.HTTP); err != nil {
+		if err := rows.Scan(&r.ID, &r.Role, &r.Address, &public, &seed, &r.Peer, &r.HTTP, &r.Host, &r.Service); err != nil {
 			return nil, err
 		}
 		if len(seed) != ed25519.SeedSize || !validKey(r.Peer) || !validAddress(r.Role, r.Address) || !routeName.MatchString(r.ID) {

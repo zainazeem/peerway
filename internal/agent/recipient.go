@@ -53,11 +53,11 @@ func (d *daemon) library(ctx context.Context) (string, error) {
 		if err := rows.Scan(&item.ID, &public, &item.Endpoint, &item.Host, &item.Name, &item.HTTP); err != nil {
 			return "", err
 		}
+		if item.HTTP {
+			item.Endpoint = browserOrigin(public, item.Endpoint, item.Name, item.Host) + "/"
+		}
 		if item.Name == "" {
 			item.Name = item.ID
-		}
-		if item.HTTP {
-			item.Endpoint = browserOrigin(public, item.Endpoint) + "/"
 		}
 		d.mu.RLock()
 		item.Phase = d.phases[item.ID]

@@ -9,7 +9,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -111,14 +110,12 @@ func (b *Bridge) Join(uri string) error                     { return b.recipient
 func (b *Bridge) Remove(id string) error                    { return b.recipient.Remove(id) }
 func (b *Bridge) Connect(id string) error                   { return b.recipient.Connect(id) }
 
-var localWeb = regexp.MustCompile(`^http://p-[a-f0-9]{24}\.localhost:[0-9]{1,5}/$`)
-
 func (b *Bridge) Open(id string) error {
 	url, err := b.recipient.URL(id)
 	if err != nil {
 		return err
 	}
-	if !localWeb.MatchString(url) {
+	if !agent.IsShareURL(url) {
 		return errors.New("unexpected web address")
 	}
 	return exec.Command("/usr/bin/open", url).Run()

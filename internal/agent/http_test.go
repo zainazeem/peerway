@@ -99,7 +99,32 @@ func TestServiceInvitation(t *testing.T) {
 	if _, err := claim(db, "laptop", inv.Capability, peer, "http"); err != nil {
 		t.Fatal(err)
 	}
-	if browserOrigin("one", "127.0.0.1:9090") == browserOrigin("two", "127.0.0.1:9090") {
+	if browserOrigin("one", "127.0.0.1:9090", "Photos", "Cube") == browserOrigin("two", "127.0.0.1:9090", "Photos", "Cube") {
 		t.Fatal("shared origin")
+	}
+}
+
+func TestReadableShareURLs(t *testing.T) {
+	const addr = "127.0.0.1:4242"
+	legacy := legacyOrigin("key", addr)
+	for _, test := range []struct{ service, host, prefix string }{
+		{"Open WebUI", "Cube", "open-webui-on-cube"},
+		{" Photos... & Files! ", "Home_Server", "photos-files-on-home-server"},
+		{"@a/b:80", "evil.org/#x", "a-b-80-on-evil-org-x"},
+		{"📸", "東京", "service-on-host"},
+		{strings.Repeat("s", 96), strings.Repeat("h", 96), strings.Repeat("s", 17) + "-on-" + strings.Repeat("h", 17)},
+		{"photos", "", "p"},
+	} {
+		got := browserOrigin("key", addr, test.service, test.host)
+		want := strings.Replace(legacy, "http://p-", "http://"+test.prefix+"-", 1)
+		if got != want || !IsShareURL(got+"/") {
+			t.Errorf("got %q want %q", got, want)
+		}
+	}
+	good := browserOrigin("key", addr, "Photos", "Cube") + "/"
+	for _, bad := range []string{good + "?foo", strings.Replace(good, ":4242", ":65536", 1), strings.Replace(good, "photos", "a.b", 1), strings.Replace(good, "cube", "cube@evil", 1), strings.Replace(good, "cube", strings.Repeat("h", 40), 1)} {
+		if IsShareURL(bad) {
+			t.Errorf("accepted %q", bad)
+		}
 	}
 }

@@ -64,13 +64,13 @@ func listServices(db *sql.DB, out io.Writer) error {
 }
 
 func shareURL(db *sql.DB, id string) (string, error) {
-	var public, address string
-	err := db.QueryRow(`SELECT public,address FROM routes JOIN http_clients USING(id)
- WHERE id=? AND role='client' AND peer IS NOT NULL AND revoked_at IS NULL`, id).Scan(&public, &address)
+	var public, address, service, host string
+	err := db.QueryRow(`SELECT public,address,coalesce(service,''),coalesce(host,'') FROM routes JOIN http_clients USING(id) LEFT JOIN received USING(id)
+ WHERE id=? AND role='client' AND peer IS NOT NULL AND revoked_at IS NULL`, id).Scan(&public, &address, &service, &host)
 	if err != nil {
 		return "", errors.New("no paired HTTP share with that name")
 	}
-	return browserOrigin(public, address) + "/", nil
+	return browserOrigin(public, address, service, host) + "/", nil
 }
 
 func httpAddress(db *sql.DB, id string) (string, error) {

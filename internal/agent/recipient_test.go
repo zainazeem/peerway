@@ -36,7 +36,7 @@ func TestRecipientIsolation(t *testing.T) {
 	}
 	raw, err := call("library", "")
 	var lib Library
-	if err != nil || json.Unmarshal([]byte(raw), &lib) != nil || len(lib.Shares) != 1 || lib.Shares[0].Endpoint != browserOrigin(pub, client.Address)+"/" || strings.Contains(raw, pub) || strings.Contains(raw, host) {
+	if err != nil || json.Unmarshal([]byte(raw), &lib) != nil || len(lib.Shares) != 1 || lib.Shares[0].Endpoint != legacyOrigin(pub, client.Address)+"/" || strings.Contains(raw, pub) || strings.Contains(raw, host) {
 		t.Fatal("incorrect library", err)
 	}
 	for _, id := range []string{"pending", "other"} {

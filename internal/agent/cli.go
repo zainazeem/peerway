@@ -249,7 +249,7 @@ func CLI(args []string) error {
 		return writeQR(qr, result)
 	}
 	if cmd == "open" {
-		if !strings.HasPrefix(result, "http://p-") || !strings.Contains(result, ".localhost:") {
+		if !IsShareURL(result) {
 			return errors.New("invalid local URL")
 		}
 		tool := "xdg-open"

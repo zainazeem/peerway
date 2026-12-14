@@ -140,6 +140,16 @@ def test(folder):
         recipient("remove", "remote")
         assert json.loads(recipient("library"))["Shares"] == []
         print("PASS recipient library, preconnection and local removal", flush=True)
+        photos = cli("host", "invite", "Photos", "--host", "Home Server", "--route", "web")
+        wait_for(lambda: has("host", b"@web enrolling"), "web invite")
+        url = cli("client", "join", "--route", "library", data=photos)
+        assert url.startswith(b"http://photos-on-home-server-")
+        stop(client)
+        client = start("client")
+        assert cli("client", "url", "library") == url
+        assert url in cli("client", "share", "list")
+        assert json.loads(recipient("library"))["Shares"][0]["Endpoint"] == url.decode()
+        print("PASS bookmark survives restart and matches CLI and desktop", flush=True)
         stop(client)
         stop(host)
         for role in ("client", "host"):
