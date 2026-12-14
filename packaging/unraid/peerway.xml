@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>peerway</Name>
+  <Repository>ghcr.io/zainazeem/peerway:0.9.0-alpha.1</Repository>
+  <Registry>https://github.com/zainazeem/peerway/pkgs/container/peerway</Registry>
+  <Network>host</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/zainazeem/peerway</Support>
+  <Project>https://github.com/zainazeem/peerway</Project>
+  <Overview>Peerway headless direct service sharing. Manage this container with docker exec peerway peerway status. Use one private state directory per installation.</Overview>
+  <Category>Network:Other</Category>
+  <WebUI/>
+  <ExtraParams>--read-only --cap-drop=ALL --security-opt=no-new-privileges --tmpfs /tmp:rw,nosuid,nodev</ExtraParams>
+  <PostArgs/>
+  <Config Name="Private state" Target="/state" Default="/mnt/user/appdata/peerway/state" Mode="rw" Description="Private directory (UID 1000, mode 0700). Keep this directory when upgrading." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/peerway/state</Config>
+  <Config Name="NAT socket limit" Target="PEERWAY_NAT_GROWTH" Default="" Description="Optional override for new paired connections. Leave blank for desktop control (default 384). Choose 256, 384 or 512." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+</Container>

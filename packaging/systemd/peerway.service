@@ -1,0 +1,26 @@
+[Unit]
+Description=Peerway headless agent
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=peerway
+Group=peerway
+StateDirectory=peerway
+StateDirectoryMode=0700
+Environment=PEERWAY_STATE=/var/lib/peerway
+ExecStart=/opt/peerway/bin/peerwayd
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

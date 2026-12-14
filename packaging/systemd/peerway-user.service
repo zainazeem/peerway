@@ -1,0 +1,13 @@
+[Unit]
+Description=Peerway personal agent
+
+[Service]
+ExecStart=%h/.local/opt/peerway/bin/peerwayd
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=default.target

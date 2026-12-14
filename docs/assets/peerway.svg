@@ -1,0 +1,55 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">Peerway</title>
+  <desc id="desc">A single encrypted connection links a server with a laptop.</desc>
+  <defs>
+    <linearGradient id="back" x2="1" y2="0.3"><stop stop-color="#111329"/><stop offset="1" stop-color="#202454"/></linearGradient>
+    <linearGradient id="lid" x2="1" y2=".8"><stop stop-color="#b5c3ff"/><stop offset="1" stop-color="#6871ec"/></linearGradient>
+    <linearGradient id="face" x2="0" y2="1"><stop stop-color="#4c53aa"/><stop offset="1" stop-color="#272d6d"/></linearGradient>
+    <linearGradient id="cable"><stop stop-color="#a99eff"/><stop offset=".52" stop-color="#73ecda"/><stop offset="1" stop-color="#72cffe"/></linearGradient>
+    <pattern id="grid" width="86" height="48" patternUnits="userSpaceOnUse"><path d="M0 0 86 48M0 48 86 0" stroke="#797fc7" stroke-width="1" opacity=".2"/></pattern>
+    <linearGradient id="fade"><stop offset=".34"/><stop offset=".76" stop-color="white"/></linearGradient>
+    <mask id="area"><rect width="1200" height="360" fill="url(#fade)"/></mask>
+    <g id="server" stroke-linejoin="round">
+      <path d="M0 0 85-47 189 9 104 57Z" fill="url(#lid)" stroke="#b9bcff" stroke-width="2"/>
+      <path d="M0 0 104 57V99L0 42Z" fill="url(#face)" stroke="#8185e5" stroke-width="2"/>
+      <path d="M104 57 189 9V51L104 99Z" fill="#303578" stroke="#8185e5" stroke-width="2"/>
+      <path d="M15 28 56 50" stroke="#101733" stroke-width="8" stroke-linecap="round"/>
+      <path d="M15 27 56 49" stroke="#9198ea" stroke-width="2"/>
+      <g fill="#6bffe0"><ellipse cx="78" cy="63" rx="3.6" ry="5"/><ellipse cx="90" cy="70" rx="3.6" ry="5"/></g>
+      <path d="M120 69 172 40M120 77 172 48" stroke="#191f57" stroke-width="4"/>
+    </g>
+  </defs>
+  <rect width="1200" height="360" rx="26" fill="url(#back)"/>
+  <rect width="1200" height="360" rx="26" fill="url(#grid)" mask="url(#area)"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="65" y="105" width="75" height="75" rx="19" fill="#5867f3"/>
+    <g transform="translate(102.5 142.5) rotate(-45)" fill="none" stroke="white" stroke-width="5" stroke-linecap="round">
+      <rect x="-30" y="-10" width="27" height="20" rx="10"/><rect x="3" y="-10" width="27" height="20" rx="10"/><path d="M-12 0H12"/>
+    </g>
+    <text x="159" y="169" fill="#fff" font-size="76" font-weight="700" letter-spacing="-3">Peerway</text>
+    <text x="67" y="231" font-size="28" fill="#d4d9ff">Share a service by invitation.</text>
+  </g>
+  <path d="M597 215 701 157 827 226 722 283ZM873 263 992 199 1150 277 1030 346Z" fill="#0e1330" opacity=".8"/>
+  <g transform="translate(-17 28)"><use xlink:href="#server" x="619" y="149"/><use xlink:href="#server" x="619" y="101"/><use xlink:href="#server" x="619" y="53"/>
+  <path d="M692 57 717 43 741 56 716 70Z" fill="#dfe5ff"/></g>
+  <path d="M767 202 826 211Q838 217 850 211L885 191Q897 185 909 191L957 217" fill="none" stroke="url(#cable)" stroke-width="16" opacity=".15"/>
+  <path d="M767 202 826 211Q838 217 850 211L885 191Q897 185 909 191L957 217" fill="none" stroke="url(#cable)" stroke-width="5" stroke-linecap="round"/>
+  <g transform="translate(837 208)" stroke="#72efda" stroke-width="3">
+    <circle r="29" fill="#152541"/><path d="M-8 0V-6A8 8 0 0 1 8-6V0" fill="none"/><rect x="-12" y="-2" width="24" height="17" rx="4" fill="#72efda"/><path d="M0 4V9" stroke="#183049" stroke-linecap="round"/>
+  </g>
+  <g stroke-linejoin="round">
+    <path d="M942 186 960 50Q961 41 971 45L1130 127Q1138 131 1137 140L1119 276Z" fill="#5f69cc" stroke="#bec8ff" stroke-width="3"/>
+    <path d="M948 183 966 53 1130 137 1112 267Z" fill="#141939"/>
+    <g transform="matrix(1 .51 -.135 1 982 87)">
+      <rect width="127" height="90" rx="7" fill="#343f82"/>
+      <rect x="9" y="10" width="50" height="6" rx="3" fill="#9faaff"/>
+      <rect x="9" y="26" width="109" height="54" rx="4" fill="#19204b"/>
+      <path d="M16 68 36 53 52 61 77 36 92 50 111 40" fill="none" stroke="#76efdc" stroke-width="4" stroke-linejoin="round"/>
+    </g>
+    <path d="M942 186 1119 276 1032 326 855 235Z" fill="url(#lid)" stroke="#b8c4ff" stroke-width="2"/>
+    <path d="M855 235 1032 326 1119 276V284L1032 334 855 243Z" fill="#5159ac"/>
+    <path d="M945 201 1092 277 1046 303 899 227Z" fill="#242960"/>
+    <path d="M934 207 1081 283M923 214 1070 290M912 220 1059 296" stroke="#8993d7" stroke-width="2" stroke-dasharray="9 3"/>
+    <path d="M949 261 986 280 970 289 933 270Z" fill="#a9b9ff"/>
+  </g>
+</svg>

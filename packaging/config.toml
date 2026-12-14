@@ -1,0 +1,14 @@
+# Optional. Save as config.toml in the state directory and restart peerwayd.
+[session]
+idle = "5m"
+
+[dht]
+bootstrap = "default"
+# Replace the line above with an array to use custom bootstrap nodes.
+# bootstrap = ["node-a.example:49737", "node-b.example:49737"]
+
+[network]
+stun = ["stun.cloudflare.com:3478", "stun.l.google.com:19302"]
+# Optional operator override for paired host NAT traversal. Leave commented
+# to manage this in Host details. Valid limits are 256, 384 (default) and 512.
+# mapping_limit = 384

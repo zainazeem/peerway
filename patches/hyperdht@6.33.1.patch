@@ -1,0 +1,203 @@
+diff --git a/lib/connect.js b/lib/connect.js
+--- a/lib/connect.js
++++ b/lib/connect.js
+@@ -193,1 +193,19 @@
++  // An application can supply a live direct path, never an existing stream.
++  // Use the normal per-peer Noise handshake and fail closed on a stale path.
++  if (opts.directStream) {
++    const { socket, remoteHost, remotePort } = opts.directStream
++    const ref = socket && c.dht._socketPool.lookup(socket)
++    if (ref) ref.active()
++    try {
++      if (!socket || !socket.bound) throw PEER_CONNECTION_FAILED()
++      await connectThroughNode(c, { host: remoteHost, port: remotePort }, socket)
++      if (!isDone(c)) throw PEER_CONNECTION_FAILED()
++    } catch (err) {
++      maybeDestroyEncryptedSocket(c, err)
++    } finally {
++      if (ref) ref.inactive()
++    }
++    return
++  }
++
+   const route = c.reusableSocket ? c.dht._socketPool.routes.get(c.remotePublicKey) : null
+@@ -200,10 +218,23 @@
+-  await findAndConnect(c, opts)
+-  if (isDone(c)) return
+-
+-  if (!c.connect) {
+-    // TODO: just a quick fix for now, should retry prob
+-    maybeDestroyEncryptedSocket(c, HANDSHAKE_INVALID())
+-    return
+-  }
+-
+-  await holepunch(c, opts)
++  // A roaming leader can overlap the existing NAT analysis with discovery.
++  // Keep its samples separate from the lookup session (closed on handshake).
++  if (opts.prepareNAT && c.dht.nodes.length >= 9) {
++    c.prepared = new Holepuncher(c.dht, c.dht.session(), true, FIREWALL.UNKNOWN)
++    if (opts.timing) opts.timing.prepared = true
++  }
++  c.fastRefresh = opts.fastRefresh === true
++  c.timing = opts.timing
++  try {
++    await findAndConnect(c, opts)
++    if (isDone(c)) return
++    if (!c.connect) {
++      maybeDestroyEncryptedSocket(c, HANDSHAKE_INVALID())
++      return
++    }
++    await holepunch(c, opts)
++  } finally {
++    if (c.prepared) {
++      if (c.puncher !== c.prepared) c.prepared.destroy()
++      c.prepared.session.destroy()
++      c.prepared = null
++    }
++  }
+@@ -282 +313,2 @@
+-  c.puncher = new Holepuncher(c.dht, c.session, true, payload.firewall)
++  c.puncher = c.prepared || new Holepuncher(c.dht, c.session, true, payload.firewall)
++  c.puncher.remoteFirewall = payload.firewall
+@@ -377 +409,18 @@
+-    connectThroughNodes(c, relayAddresses, null).then(signal, signal)
++    if (opts.prepareNAT && relayAddresses.length > 1) {
++      // Share the shortlist so either free slot can try the last contact.
++      // Reserve the third semaphore slot for ordinary discovery.
++      c.shortlist = relayAddresses.slice(0, 3)
++      const remaining = c.shortlist.slice()
++      const worker = async () => {
++        while (remaining.length && !isDone(c) && !c.connect) {
++          const address = remaining.shift()
++          if (c.timing) c.timing.contacts = c.shortlist.length - remaining.length
++          await connectThroughNodes(c, [address], null).catch(noop)
++        }
++      }
++      worker().then(signal, signal)
++      await sem.wait()
++      worker().then(signal, signal)
++    } else {
++      connectThroughNodes(c, relayAddresses, null).then(signal, signal)
++    }
+@@ -488,1 +537,3 @@
++  if (c.timing) c.timing.handshake = Date.now()
++  if (c.timing && c.shortlist) c.timing.winner = c.shortlist.indexOf(address) + 1
+   c.connect = {
+@@ -753,1 +804,8 @@
++  if (c.timing) {
++    c.timing.punch = Date.now()
++    c.timing.localRandom = c.puncher.nat.firewall === FIREWALL.RANDOM
++    c.timing.remoteRandom = c.puncher.remoteFirewall === FIREWALL.RANDOM
++  }
++  if (c.fastRefresh) c.puncher.refreshEndpoint = reply.peerAddress
++  c.puncher.timing = c.timing
+   if (!(await c.puncher.punch())) {
+diff --git a/lib/holepuncher.js b/lib/holepuncher.js
+--- a/lib/holepuncher.js
++++ b/lib/holepuncher.js
+@@ -249,1 +249,9 @@
+-    let lowTTLRounds = 1
++    // Keep the initial low-TTL burst. On layered NATs the first paced
++    // refresh may need to cross more hops to reach the outer mapping.
++    const endpoint = this.refreshEndpoint
++    const early = !!((this.isInitiator || this.pairedRefresh) && endpoint && remoteAddr.verified &&
++      endpoint.host === remoteAddr.host && endpoint.port === remoteAddr.port)
++    if (this.timing) this.timing.earlyRefresh = early
++    let lowTTLRounds = early ? 0 : 1
++    let grow = early && !this.isInitiator && this.mappingLimit > BIRTHDAY_SOCKETS
++
+@@ -264,1 +272,13 @@
+-      await holepunch(this._allHolders[i++].socket, remoteAddr, lowTTLRounds > 0)
++      // Use an existing refresh slot for a fresh mapping, never a second
++      // send. All holders are released by the normal teardown path.
++      let holder = null
++      if (grow && this._allHolders.length < this.mappingLimit) {
++        try {
++          holder = this._addRef(this.dht._socketPool.acquire())
++        } catch {
++          // Keep working with the existing pool under resource pressure.
++          grow = false
++        }
++      }
++      if (!holder) holder = this._allHolders[i++]
++      await holepunch(holder.socket, remoteAddr, lowTTLRounds > 0)
+diff --git a/lib/server.js b/lib/server.js
+--- a/lib/server.js
++++ b/lib/server.js
+@@ -41,1 +41,3 @@
++    this._pairedRefresh = opts.pairedRefresh === true
++    this._mappingLimit = [384, 512].includes(opts.mappingLimit) ? opts.mappingLimit : 256
+     this._shareLocalAddress = opts.shareLocalAddress !== false
+@@ -221,2 +223,3 @@
+     const hs = {
++      startedAt: Date.now(),
+       round: 0,
+@@ -346,1 +349,14 @@
++          if (this._pairedRefresh && hs.punchStarted) {
++            this.emit('path-timing', {
++              setup_ms: hs.punchStarted - hs.startedAt,
++              first_request_ms: hs.firstRequest - hs.startedAt,
++              analysis_ms: hs.analysisMS,
++              rounds: hs.rounds,
++              early_random: !!hs.puncher.nat.earlyRandom,
++              direct_ms: Date.now() - hs.punchStarted,
++              local_random: hs.puncher.nat.firewall === FIREWALL.RANDOM,
++              mapping_sockets: hs.puncher._allHolders.length,
++              early_refresh: !!hs.puncher.timing.earlyRefresh
++            })
++          }
+           this.onconnection(hs.encryptedSocket)
+@@ -541,1 +557,6 @@
++    const began = Date.now()
++    if (this._pairedRefresh) {
++      if (!h.firstRequest) h.firstRequest = began
++      p.nat.enableEarlyRandom()
++    }
+     let stable = await p.analyze(false)
+@@ -550,1 +571,5 @@
++    if (this._pairedRefresh) {
++      h.rounds = (h.rounds || 0) + 1
++      h.analysisMS = (h.analysisMS || 0) + Date.now() - began
++    }
+     // Fast mode! If we are consistent and the remote has opened a session to us (remoteAddress)
+@@ -598,1 +623,12 @@
++      if (this._pairedRefresh && !h.punchStarted) {
++        h.punchStarted = Date.now()
++        p.timing = {}
++        // Only the current authenticated round through our own rendezvous
++        // contact can opt in. The paced loop also checks the observed port.
++        if (echoed && remotePayload.punching && round === h.round) {
++          p.pairedRefresh = true
++          p.mappingLimit = this._mappingLimit
++          p.refreshEndpoint = peerAddress
++        }
++      }
+       const punching = await p.punch()
+diff --git a/lib/nat.js b/lib/nat.js
+--- a/lib/nat.js
++++ b/lib/nat.js
+@@ -164,1 +164,19 @@
++  // Only paired hosts opt in. Samples can arrive before the first round.
++  enableEarlyRandom() {
++    this._allowEarlyRandom = true
++    this._checkRandom()
++  }
++
++  _checkRandom() {
++    if (this.frozen || this.sampled !== 3 || this.firewall !== FIREWALL.RANDOM) return
++    // One more observation cannot produce a repeated triple or two pairs.
++    if (this._samplesHost.length !== 1 || this._samplesFull.length !== 3) return
++    const observers = new Set()
++    for (const [key, state] of this._visited) {
++      if (state === 2) observers.add(key.slice(0, key.lastIndexOf(':')))
++    }
++    if (observers.size !== 3) return
++    this.earlyRandom = true
++    this._resolve()
++  }
+   add(addr, from) {
+@@ -180,2 +198,4 @@
+       this._resolve()
++    } else if (this._allowEarlyRandom) {
++      this._checkRandom()
+     }

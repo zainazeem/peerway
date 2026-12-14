@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">How a Peerway invitation works</title>
+  <desc id="desc">The host selects Photos. A single-use invitation pairs one recipient. The peers find each other through a distributed directory, then exchange application data directly. Other services remain private.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#151a36"/><stop offset="1" stop-color="#111429"/></linearGradient>
+    <linearGradient id="link" gradientUnits="userSpaceOnUse" x1="370" x2="830"><stop stop-color="#8278fa"/><stop offset=".5" stop-color="#70e8d9"/><stop offset="1" stop-color="#7dadff"/></linearGradient>
+    <pattern id="dot" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#6e76b7" opacity=".3"/></pattern>
+  </defs>
+  <rect width="1200" height="520" rx="24" fill="url(#bg)"/>
+  <rect x="20" y="20" width="1160" height="480" rx="16" fill="url(#dot)"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#f7f8ff">
+    <g font-weight="bold" font-size="25">
+      <text x="54" y="66">1. Pick a service</text>
+      <text x="600" y="66" text-anchor="middle">2. Send a one-use link</text>
+      <text x="1146" y="66" text-anchor="end">3. Open it locally</text>
+    </g>
+    <path d="M210 213V161Q210 136 238 136H965Q993 136 993 161V211" fill="none" stroke="#999fee" stroke-width="3" stroke-dasharray="7 9"/>
+    <path d="m981 193 12 13 12-13" stroke="#999fee" fill="none" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(448 107)">
+      <rect width="304" height="58" rx="29" fill="#2e315c" stroke="#929bff" stroke-width="2"/>
+      <g transform="translate(38 29) rotate(-45)" stroke="#b7c0ff" fill="none" stroke-width="3">
+        <rect x="-20" y="-6" width="17" height="12" rx="6"/><rect x="3" y="-6" width="17" height="12" rx="6"/><path d="M-7 0H7"/>
+      </g>
+      <text x="75" y="37" font-size="21" fill="#e3e5ff" font-family="monospace">peerway://join#…</text>
+    </g>
+    <rect x="50" y="211" width="320" height="261" rx="21" fill="#222848" stroke="#484f79" stroke-width="2"/>
+    <text x="78" y="255" font-size="24" font-weight="bold">Home server</text>
+    <rect x="69" y="278" width="282" height="62" rx="12" fill="#293e54" stroke="#70e8d9" stroke-width="2"/>
+    <g transform="translate(90 295)" fill="none" stroke="#70e8d9" stroke-width="2.5" stroke-linejoin="round">
+      <rect width="33" height="27" rx="4"/><circle cx="11" cy="9" r="3"/><path d="M1 23 10 16 15 20 24 11 32 18"/>
+    </g>
+    <text x="140" y="317" font-size="23" font-weight="bold">Photos</text>
+    <path d="m301 310 7 7 14-16" stroke="#70e8d9" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <g fill="#b2b9d6" font-size="21">
+      <text x="138" y="387">Files</text><text x="138" y="436">Database</text>
+      <path d="M91 369H103L107 374H121V391H91ZM92 421C92 414 119 414 119 421V437C119 444 92 444 92 437ZM92 421C92 428 119 428 119 421M92 429C92 436 119 436 119 429" stroke="#8e98bd" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+      <text x="317" y="387" text-anchor="end" font-size="17">Private</text>
+      <text x="317" y="436" text-anchor="end" font-size="17">Private</text>
+    </g>
+    <rect x="830" y="211" width="320" height="261" rx="21" fill="#222848" stroke="#484f79" stroke-width="2"/>
+    <text x="858" y="255" font-weight="bold" font-size="24">Recipient’s Mac</text>
+    <rect x="851" y="278" width="278" height="172" rx="12" fill="#141a36" stroke="#56648b" stroke-width="2"/>
+    <g fill="#939fc5"><circle cx="870" cy="304" r="4"/><circle cx="883" cy="304" r="4"/><circle cx="896" cy="304" r="4"/></g>
+    <text x="918" y="311" fill="#bcc8ea" font-size="18">p-….localhost</text>
+    <rect x="865" y="331" width="250" height="105" rx="6" fill="#4959af"/>
+    <circle cx="1054" cy="361" r="18" fill="#ffd3a1"/>
+    <path d="M865 410 938 347 1030 436H871Q865 436 865 430Z" fill="#8aa8fc"/>
+    <path d="M865 422 920 386 959 407 1027 376 1115 413V430Q1115 436 1109 436H871Q865 436 865 430Z" fill="#59bea8"/>
+    <path d="M370 309H830" stroke="#6aebdf" stroke-width="19" opacity=".09"/>
+    <path d="M370 309H830" stroke="url(#link)" stroke-width="5"/>
+    <g fill="#70e8d9"><circle cx="370" cy="309" r="8"/><circle cx="830" cy="309" r="8"/></g>
+    <g stroke="#72efda" stroke-width="3" fill="none" stroke-linecap="round">
+      <path d="m426 299-12 10 12 10M775 299l12 10-12 10"/>
+      <circle cx="600" cy="309" r="35" fill="#133740"/>
+      <path d="M590 304V299A10 10 0 0 1 610 299V304"/><rect x="585" y="304" width="30" height="21" rx="4" fill="#72efda"/><path d="M600 311V317" stroke="#163543"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="600" y="224" font-size="20" fill="#afb8ec">Distributed peer discovery</text>
+      <text x="600" y="390" font-size="24" font-weight="bold" fill="#81ecda">Direct, encrypted traffic</text>
+      <text x="600" y="423" font-size="19" fill="#c8cce7">Only Photos is shared</text>
+    </g>
+  </g>
+</svg>

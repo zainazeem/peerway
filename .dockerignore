@@ -1,0 +1,12 @@
+**
+!go.mod
+!go.sum
+!internal/**
+!cmd/**
+!package.json
+!pnpm-lock.yaml
+!patches/**
+!sidecar/**
+!packaging/**
+!LICENSE
+!THIRD_PARTY_NOTICES.txt

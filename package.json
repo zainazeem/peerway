@@ -1,0 +1,22 @@
+{
+  "name": "peerway",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@8.15.4",
+  "dependencies": {
+    "b4a": "1.7.3",
+    "bare-process": "4.5.1",
+    "hyperdht": "6.33.1"
+  },
+  "optionalDependencies": {
+    "bare-runtime-darwin-arm64": "1.31.0",
+    "bare-runtime-darwin-x64": "1.31.0",
+    "bare-runtime-linux-arm64": "1.31.0",
+    "bare-runtime-linux-x64": "1.31.0"
+  },
+  "pnpm": {
+    "patchedDependencies": {
+      "hyperdht@6.33.1": "patches/hyperdht@6.33.1.patch"
+    }
+  }
+}

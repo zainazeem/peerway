@@ -1,0 +1,121 @@
+.host-tabs {
+  display: flex;
+  gap: 22px;
+  margin-top: 26px;
+  border-bottom: 1px solid var(--line);
+}
+.host-tabs button {
+  border-radius: 0;
+  padding: 0 0 10px;
+  color: var(--sub);
+  border-bottom: 2px solid transparent;
+}
+.host-tabs button:hover {
+  background: none;
+  color: var(--ink);
+}
+.host-tabs button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.host-tabs span {
+  font-size: 11px;
+  background: var(--hover);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.host-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 110px 92px;
+  gap: 10px;
+  min-height: 81px;
+  border-bottom: 1px solid var(--line);
+}
+.hosting label {
+  display: block;
+  margin-top: 16px;
+  font-size: 13px;
+  font-weight: 530;
+}
+.hosting input,
+.hosting select {
+  display: block;
+  width: 100%;
+  font-size: 14px;
+  font-weight: 400;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--rim);
+  border-radius: 8px;
+  margin-top: 6px;
+}
+.hosting select {
+  appearance: auto;
+}
+.host-target {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+.host-target strong {
+  white-space: normal;
+}
+.hosting code {
+  color: var(--sub);
+  -webkit-user-select: text;
+}
+.hosting .test {
+  margin-right: auto;
+}
+.hosting .result {
+  color: var(--teal);
+  margin: 14px 0 0;
+}
+.qr {
+  display: block;
+  margin: auto;
+  width: min(222px, 38vh);
+  border-radius: 8px;
+  image-rendering: pixelated;
+}
+.announced,
+.enrolling {
+  background: var(--green);
+}
+.sidebar-scroll {
+  overflow-y: auto;
+  min-height: 0;
+}
+.sidebar-scroll button {
+  margin-bottom: 3px;
+}
+.sidebar-scroll i {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.host-info {
+  margin-left: auto;
+}
+dialog pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.hosting .buttons {
+  flex-wrap: wrap;
+}
+.advanced-host {
+  margin: 18px 0;
+  padding: 14px;
+  background: var(--hover);
+  border-radius: 10px;
+}
+.advanced-host summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.advanced-host p {
+  font-size: 13px;
+  line-height: 1.45;
+}
