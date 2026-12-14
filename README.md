@@ -35,6 +35,8 @@ Both devices run Peerway. There is no Peerway account, hosted control server, or
 
 ## Share your first service
 
+Already have a service invitation? Jump to [Mac](#on-the-receiving-mac) or [Linux](#on-the-receiving-linux-machine).
+
 ### From a Mac
 
 1. Open Peerway and choose **My hosts → This Mac → Add service**.
@@ -66,6 +68,40 @@ Send the resulting **service invitation** privately. To manage services from you
 Choose **Join service** or press **⌘J**, paste the link and confirm the service and host. Under **Shared with me**, choose **Open** for a web app or copy the local endpoint for a TCP client. Peerway reconnects after a network change. Reopen interrupted streams in the application.
 
 To end access, open **Active shares** on the host and choose **Revoke**. To withdraw an unused link, use **Pending invitations**.
+
+### On the receiving Linux machine
+
+Linux can receive shares using the CLI and background agent. You don’t need Docker, administrator pairing, or a service of your own.
+
+Follow the [Linux user installation](docs/setup.md#linux) on the machine where you want to use the service. The installer starts the agent. Run these commands as the same user to put the CLI on your current shell’s path, start the agent at future logins, and check its status.
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+systemctl --user enable --now peerway.service
+peerway status
+```
+
+**Web app.** Save the `peerway://join#…` link in a private file named `photos.join`. Pass it on standard input to keep it out of your shell history. Inspecting a link does not redeem it. Confirm the sender and service before joining.
+
+```sh
+peerway inspect < photos.join
+peerway join --route photos < photos.join
+peerway open photos
+```
+
+`photos` is a local name you choose. On a graphical Linux desktop, `open` uses `xdg-open`. To get the URL without launching a browser, run `peerway url photos`. Open the full printed address on the same machine, including the generated `.localhost` hostname and port.
+
+**TCP service.** For a separate TCP invitation saved as `dev.join`, let Peerway choose a free loopback port.
+
+```sh
+peerway inspect < dev.join
+peerway join --route dev --listen 127.0.0.1:0 < dev.join
+peerway endpoint dev
+```
+
+Point your application at the printed address. For example, if the shared service is SSH and the endpoint is `127.0.0.1:43210`, use `ssh -p 43210 username@127.0.0.1`. Keep the service’s usual login and host key checks.
+
+**Next time**, run `peerway share list` to find saved routes. Pairings survive restarts. Use `peerway open photos` or `peerway endpoint dev` again without rejoining. A `listening` route connects on first use. If a connection fails, run `peerway diagnostics` and see [troubleshooting](docs/setup.md#troubleshooting).
 
 ## Learn more
 
