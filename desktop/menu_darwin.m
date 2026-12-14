@@ -24,6 +24,34 @@ void createStatusMenu(void) {
         }
         statusItem.menu = menu;
         [menu release];
+
+        // Wails hides NSApp on close. Keep the menu available while hidden
+        // and restore normal Dock and app-switcher behavior on reopen.
+        NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
+        [center addObserverForName:NSApplicationDidHideNotification object:NSApp queue:nil
+                        usingBlock:^(NSNotification *note) {
+            [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
+        }];
+        // A --hidden launch has no ordered window, so the first Show
+        // makes the window main without sending an unhide notification.
+        [center addObserverForName:NSWindowDidBecomeMainNotification object:nil queue:nil
+                        usingBlock:^(NSNotification *note) {
+            if (NSApp.activationPolicy != NSApplicationActivationPolicyRegular) {
+                [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
+            }
+        }];
+        if ([NSProcessInfo.processInfo.arguments containsObject:@"--hidden"] || NSApp.hidden) {
+            [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
+        }
+        [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown handler:^NSEvent *(NSEvent *event) {
+            if (NSApp.keyWindow &&
+                (event.modifierFlags & NSEventModifierFlagDeviceIndependentFlagsMask) == NSEventModifierFlagCommand &&
+                [event.charactersIgnoringModifiers isEqualToString:@"w"]) {
+                [NSApp.keyWindow performClose:nil];
+                return nil;
+            }
+            return event;
+        }];
     });
 }
 int loginStatus(void) {
