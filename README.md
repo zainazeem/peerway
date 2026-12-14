@@ -43,6 +43,8 @@ Already have a service invitation? Jump to [Mac](#on-the-receiving-mac) or [Linu
 2. Enter a name and the origin of a running web app, such as `http://127.0.0.1:2283`. Choose **Test**, then save.
 3. Select **Share**, check the target and expiration, and send the generated link privately to one person.
 
+![Peerway’s This Mac view with sample services. Photos has one share while Files and Database remain private.](docs/assets/mac-services.png)
+
 ### From a Linux server
 
 Start Peerway with a persistent state volume. Host networking lets the container reach services on the host’s loopback interface.
@@ -66,6 +68,8 @@ Send the resulting **service invitation** privately. To manage services from you
 ### On the receiving Mac
 
 Choose **Join service** or press **⌘J**, paste the link and confirm the service and host. Under **Shared with me**, choose **Open** for a web app or copy the local endpoint for a TCP client. Peerway reconnects after a network change. Reopen interrupted streams in the application.
+
+![Peerway’s Shared with me view on macOS with sample services. Open Photos in a browser or copy the local PostgreSQL address.](docs/assets/mac-shared.png)
 
 To end access, open **Active shares** on the host and choose **Revoke**. To withdraw an unused link, use **Pending invitations**.
 
