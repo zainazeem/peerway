@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM --platform=$BUILDPLATFORM golang:1.24-bookworm AS build
+FROM --platform=$BUILDPLATFORM golang:1.26.12-trixie AS build
 ARG TARGETOS TARGETARCH
 WORKDIR /src
 COPY go.mod go.sum ./
@@ -9,15 +9,14 @@ COPY cmd/ ./cmd/
 ARG VERSION=dev
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w -X peerway/internal/agent.version=$VERSION" -o /out/ ./cmd/...
 
-FROM node:24-bookworm-slim AS sidecar
+FROM node:24.24.0-trixie-slim AS sidecar
 WORKDIR /runtime
 COPY package.json pnpm-lock.yaml ./
 COPY patches/ ./patches/
-RUN npm install --global pnpm@8.15.4 && pnpm install --prod --frozen-lockfile
+RUN npm install --global pnpm@10.34.10 && pnpm install --prod --frozen-lockfile
 ARG TARGETARCH
 RUN arch="$TARGETARCH"; if [ "$arch" = amd64 ]; then arch=x64; fi; \
-    node_modules/bare-runtime-linux-"$arch"/bin/bare --version && \
-    cp -L /usr/lib/*-linux-gnu/libstdc++.so.6 /libstdc++.so.6
+    node_modules/bare-runtime-linux-"$arch"/bin/bare --version
 COPY sidecar/hyperdht-sidecar.mjs sidecar/path-wait.mjs ./
 
 FROM scratch AS bundle
@@ -28,17 +27,16 @@ COPY packaging/systemd/ /systemd/
 COPY packaging/config.toml /config.toml.example
 COPY LICENSE THIRD_PARTY_NOTICES.txt /
 
-FROM debian:bookworm-slim AS headless
+FROM cgr.dev/chainguard/wolfi-base:latest@sha256:0832f44406b8c9adac5783a829e2cae1daa7a7f32f56e61135f13151995385fc AS headless
 ARG VERSION=dev
 LABEL org.opencontainers.image.source="https://github.com/zainazeem/peerway" \
       org.opencontainers.image.title="Peerway" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.version="${VERSION}"
-COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
-COPY --from=sidecar /libstdc++.so.6 /usr/lib/
+RUN apk add --no-cache libstdc++ ca-certificates-bundle && \
+    addgroup -g 1000 peerway && adduser -D -H -h /state -u 1000 -G peerway peerway && \
+    mkdir -m 700 /state && chown 1000:1000 /state
 COPY --from=bundle / /opt/peerway/
-RUN groupadd --gid 1000 peerway && useradd --uid 1000 --gid 1000 --home-dir /state --no-create-home peerway && \
-    install -d -m 700 -o peerway -g peerway /state
 ENV PATH="/opt/peerway/bin:${PATH}" PEERWAY_STATE=/state
 USER peerway
 WORKDIR /opt/peerway
