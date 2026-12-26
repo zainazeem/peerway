@@ -1,6 +1,6 @@
 # Setup and operations
 
-Use the [alpha release](https://github.com/zainazeem/peerway/releases/tag/v0.9.0-alpha.1) for the application, Linux packages and SHA256SUMS. Compare each downloaded file with its matching entry. Checksums detect file corruption. They cannot independently establish who built a release.
+Use the [alpha release](https://github.com/zainazeem/peerway/releases/tag/v0.9.0-alpha.2) for the application, Linux packages and SHA256SUMS. Compare each downloaded file with its matching entry. Checksums detect file corruption. They cannot independently establish who built a release.
 
 ## macOS
 
@@ -18,7 +18,7 @@ A Mac hosting a service needs to stay awake and connected. An administrator’s 
 
 ## Unraid
 
-Use the [container template](../packaging/unraid/peerway.xml) as a reference for **Docker → Add Container**. Select host networking, use `ghcr.io/zainazeem/peerway:0.9.0-alpha.1`, and map a dedicated private directory to `/state` with read/write access. Prepare a new directory for UID and GID 1000 before launching. For an existing installation, reuse its actual private state directory.
+Use the [container template](../packaging/unraid/peerway.xml) as a reference for **Docker → Add Container**. Select host networking, use `ghcr.io/zainazeem/peerway:0.9.0-alpha.2`, and map a dedicated private directory to `/state` with read/write access. Prepare a new directory for UID and GID 1000 before launching. For an existing installation, reuse its actual private state directory.
 
 ```sh
 install -d -m 700 -o 1000 -g 1000 /mnt/user/appdata/peerway/state
