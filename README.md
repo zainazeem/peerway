@@ -8,7 +8,7 @@ Want to share your home photo library with a family member? Send them a one-use 
 
 Each service invitation grants access to one web app or TCP service. Both devices run Peerway. You don’t need a public URL, port forwarding, a shared VPN, or a Peerway account.
 
-**Public alpha · v0.9.0-alpha.1** · [Downloads and checksums](https://github.com/zainazeem/peerway/releases/tag/v0.9.0-alpha.1) · [Setup guide](docs/setup.md) · [Build and test](CONTRIBUTING.md)
+**Public alpha · v0.9.0-alpha.2** · [Downloads and checksums](https://github.com/zainazeem/peerway/releases/tag/v0.9.0-alpha.2) · [Setup guide](docs/setup.md) · [Build and test](CONTRIBUTING.md)
 
 > [!WARNING]
 > This is an early release. Start with a non-sensitive service and keep its own authentication enabled. Peerway requires a direct UDP path. Some networks will take several seconds to connect or may fail entirely. There is no traffic relay.
@@ -31,13 +31,13 @@ Peerway has no hosted control server. It uses public discovery infrastructure ev
 
 | Platform | Get Peerway |
 | --- | --- |
-| macOS 13+, Apple silicon | [Download the app](https://github.com/zainazeem/peerway/releases/download/v0.9.0-alpha.1/Peerway-macOS-arm64.zip) |
-| Docker on Linux | `docker pull ghcr.io/zainazeem/peerway:0.9.0-alpha.1` |
+| macOS 13+, Apple silicon | [Download the app](https://github.com/zainazeem/peerway/releases/download/v0.9.0-alpha.2/Peerway-macOS-arm64.zip) |
+| Docker on Linux | `docker pull ghcr.io/zainazeem/peerway:0.9.0-alpha.2` |
 | Unraid | [Container setup](docs/setup.md#unraid) · [Template](packaging/unraid/peerway.xml) |
-| Linux with systemd | [amd64](https://github.com/zainazeem/peerway/releases/download/v0.9.0-alpha.1/peerway-linux-amd64.tar.gz) · [arm64](https://github.com/zainazeem/peerway/releases/download/v0.9.0-alpha.1/peerway-linux-arm64.tar.gz) · [Install instructions](docs/setup.md#linux) |
+| Linux with systemd | [amd64](https://github.com/zainazeem/peerway/releases/download/v0.9.0-alpha.2/peerway-linux-amd64.tar.gz) · [arm64](https://github.com/zainazeem/peerway/releases/download/v0.9.0-alpha.2/peerway-linux-arm64.tar.gz) · [Install instructions](docs/setup.md#linux) |
 
 > [!IMPORTANT]
-> **Mac alpha builds are ad-hoc signed and have not been notarized by Apple.** macOS may block the download from opening. Verify the [SHA-256 checksums](https://github.com/zainazeem/peerway/releases/download/v0.9.0-alpha.1/SHA256SUMS) and review the [Mac installation notes](docs/setup.md#macos) before running it.
+> **Mac alpha builds are ad-hoc signed and have not been notarized by Apple.** macOS may block the download from opening. Verify the [SHA-256 checksums](https://github.com/zainazeem/peerway/releases/download/v0.9.0-alpha.2/SHA256SUMS) and review the [Mac installation notes](docs/setup.md#macos) before running it.
 
 ## Share your first service
 
@@ -59,7 +59,7 @@ Start Peerway with a persistent state volume. Host networking lets the container
 docker run -d --name peerway --network host --restart unless-stopped \
   --read-only --cap-drop=ALL --security-opt=no-new-privileges \
   --tmpfs /tmp:rw,nosuid,nodev -v peerway-state:/state \
-  ghcr.io/zainazeem/peerway:0.9.0-alpha.1
+  ghcr.io/zainazeem/peerway:0.9.0-alpha.2
 ```
 
 For an app already listening on port 2283, run the following on the server. Replace the URL with your app’s origin.
@@ -117,7 +117,7 @@ Point your application at the printed address. For example, if the shared servic
 
 Bookmark the full `.localhost` address in your browser. It stays the same on that device across restarts and network changes as long as you keep the pairing. Peerway must be running.
 
-Builds from this branch include the service and host names from the invitation, for example `http://photos-on-home-server-a8f3c21d9e4b702f6158ac90.localhost:48231/`. The suffix keeps same-name shares separate. These names can appear in browser history and synced bookmarks. Older `p-…` bookmarks still work. Your browser may ask you to sign in again on the new address.
+Peerway includes the service and host names from the invitation, for example `http://photos-on-home-server-a8f3c21d9e4b702f6158ac90.localhost:48231/`. The suffix keeps same-name shares separate. These names can appear in browser history and synced bookmarks. Older `p-…` bookmarks still work. Your browser may ask you to sign in again on the new address.
 
 ## Learn more
 
