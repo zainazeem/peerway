@@ -23,4 +23,4 @@ The integration suite exercises temporary agents, isolated discovery, pairing, t
 
 The [network lab](tests/netlab/README.md) is optional. Use an SSH alias for a Docker-capable Linux machine you control. It exercises NAT, loss and roaming without changing your workstation’s network.
 
-Report bugs with the version, operating system, broad network conditions, steps to reproduce and expected behavior. Redact addresses and private identifiers. Send potential vulnerabilities through the [private reporting channel](SECURITY.md).
+Report bugs with the version, operating system, broad network conditions, steps to reproduce and expected behavior. Redact addresses and private identifiers. For suspected vulnerabilities, read the [reporting guidelines](SECURITY.md) and [open a public security issue](https://github.com/zainazeem/peerway/issues/new?template=security.yml).

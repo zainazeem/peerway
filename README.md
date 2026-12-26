@@ -124,6 +124,6 @@ Builds from this branch include the service and host names from the invitation, 
 - [Install, operate and troubleshoot Peerway](docs/setup.md)
 - [Build from source and run tests](CONTRIBUTING.md)
 - [Reproduce network transitions in an isolated lab](tests/netlab/README.md)
-- [Report a security issue privately](SECURITY.md) · [Report a bug](https://github.com/zainazeem/peerway/issues)
+- [Report a public security issue](https://github.com/zainazeem/peerway/issues/new?template=security.yml) · [Reporting guidelines](SECURITY.md) · [Report a bug](https://github.com/zainazeem/peerway/issues)
 
 Peerway is available under the [MIT license](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.txt) for bundled components.
