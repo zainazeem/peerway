@@ -1,6 +1,6 @@
 # Reporting a security issue
 
-Please use [GitHub private vulnerability reporting](https://github.com/zainazeem/peerway/security/advisories/new) for suspected security problems. Include the version, platform, impact and a minimal reproduction using a disposable test service. Do not post security details in public issues.
+[Open a public security issue](https://github.com/zainazeem/peerway/issues/new?template=security.yml) for suspected vulnerabilities. Anyone can read your report and its attachments. Include the Peerway version, platform, expected behavior and potential impact. If you can reproduce the problem, describe it using a disposable test service and sample data.
 
 Keep invitation links and QR codes, private keys, database files, runtime tokens and unredacted diagnostics out of reports. If a link escapes, cancel the pending invitation or revoke its accepted grant. Treat an administrator link as access to your host’s Peerway configuration.
 

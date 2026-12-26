@@ -1,0 +1,27 @@
+name: Security issue
+description: Report a suspected vulnerability publicly in GitHub Issues.
+title: "[Security] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This report and its attachments will be public.**
+        Leave out invitation links, QR codes, private keys, tokens, database files and unredacted logs.
+        Remove real addresses and personal identifiers from screenshots and examples.
+  - type: input
+    id: environment
+    attributes:
+      label: Peerway version and platform
+      description: Include host and client details if relevant.
+  - type: textarea
+    id: impact
+    attributes:
+      label: What happened and who could be affected?
+      description: Describe what you expected and what you observed.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: If you can reproduce the problem, use a disposable test service and sample data.
