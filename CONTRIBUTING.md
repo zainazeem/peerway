@@ -1,6 +1,6 @@
 # Building Peerway
 
-Use Go 1.24 for the agent, Node 24, pnpm 8.15.4, Python 3.11+ and Make. The desktop module uses Go 1.26 and the macOS developer tools. Docker Buildx is needed for container and Linux packages.
+Use Go 1.26.12, Node 24.24.0, pnpm 10.34.10, Python 3.11+ and Make. The desktop module uses the macOS developer tools. Docker Buildx is needed for container and Linux packages.
 
 ```sh
 pnpm install --frozen-lockfile

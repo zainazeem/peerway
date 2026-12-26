@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-      - run: npm install -g pnpm@8.15.4
+      - run: npm install -g pnpm@10.34.10
       - run: pnpm install --frozen-lockfile
       - run: go vet ./...
       - run: go test -race ./...
@@ -44,7 +44,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-      - run: npm install -g pnpm@8.15.4
+      - run: npm install -g pnpm@10.34.10
       - run: pnpm install --frozen-lockfile
       - run: make desktop
       - run: cd desktop && go test -tags desktop,production ./... && go vet -tags desktop,production ./...

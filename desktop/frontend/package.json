@@ -2,7 +2,7 @@
   "name": "peerway-desktop",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@8.15.4",
+  "packageManager": "pnpm@10.34.10",
   "scripts": {
     "build": "tsc --noEmit && vite build --base ./",
     "dev": "vite"
@@ -16,6 +16,6 @@
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
     "typescript": "5.9.3",
-    "vite": "7.3.1"
+    "vite": "7.3.8"
   }
 }
