@@ -5,11 +5,13 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  packages: write
 env:
   IMAGE: ghcr.io/${{ github.repository }}
 jobs:
   build:
+    permissions:
+      contents: read
+      packages: write
     if: startsWith(github.ref, 'refs/tags/v')
     strategy:
       fail-fast: false
@@ -24,7 +26,7 @@ jobs:
     env:
       ARCH: ${{ matrix.arch }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Build and test on native Linux
@@ -34,7 +36,7 @@ jobs:
           make image linux-package VERSION="$version" PLATFORM="linux/$ARCH"
           sh tests/container.sh
           sh tests/linux-package.sh "bin/peerway-linux-$ARCH.tar.gz"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: peerway-linux-${{ matrix.arch }}
           path: bin/peerway-linux-*.tar.gz
@@ -48,6 +50,9 @@ jobs:
           docker tag peerway:local "$tag"
           docker push "$tag"
   publish:
+    permissions:
+      contents: read
+      packages: write
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 5
