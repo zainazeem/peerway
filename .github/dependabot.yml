@@ -13,12 +13,17 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
-    # HyperDHT has a version-specific patch. Leave its PR separate so
-    # maintainers can rebase the patch and verify traversal before merging.
+    # pnpm requires rebasing our versioned patch with each HyperDHT update.
+    # Ignore routine semver bumps only. Keep advisory monitoring enabled.
+    ignore:
+      - dependency-name: hyperdht
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
     groups:
       sidecar-compatible:
         patterns: ["*"]
-        exclude-patterns: ["hyperdht"]
         update-types: [minor, patch]
 
   - package-ecosystem: npm
