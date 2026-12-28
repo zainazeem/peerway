@@ -450,4 +450,6 @@ process.stdin.on('data', (chunk) => {
     call(request.method, request.params).then((result) => reply(request.id, result), (error) => fail(request.id, error))
   }
 })
+// The agent is the only writer. Do not keep UDP sockets alive if it dies.
+process.stdin.on('end', () => process.exit(0))
 process.stdin.resume()

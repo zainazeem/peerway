@@ -52,6 +52,9 @@ func TestAdminBoundaries(t *testing.T) {
 		}
 	}
 	for _, v := range []string{"http://10.0.0.1", "example.test:443", "echo", "http://127.0.0.1@192.168.1.1", "169.254.1.1:80"} {
+		if check(peer, "service/add", request{Target: v}) == nil || check(peer, "host/update", request{Replacement: v}) == nil {
+			t.Fatal("accepted non-local service", v)
+		}
 		if loopbackTarget(v) {
 			t.Fatal(v)
 		}

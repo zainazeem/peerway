@@ -55,7 +55,7 @@ type fixedOutbound struct {
 	http   *pipeListener
 }
 
-func (o fixedOutbound) TCP(requested string) (net.Conn, error) {
+func (o fixedOutbound) TCP(_ *hyserver.RequestInfo, requested string) (net.Conn, error) {
 	if requested == healthTarget {
 		a, b := net.Pipe()
 		go func() { defer b.Close(); b.SetDeadline(time.Now().Add(5 * time.Second)); b.Write([]byte{1}) }()
@@ -77,11 +77,13 @@ func (o fixedOutbound) TCP(requested string) (net.Conn, error) {
 	return conn, nil
 }
 
-func (fixedOutbound) UDP(string) (hyserver.UDPConn, error) {
+func (fixedOutbound) UDP(*hyserver.RequestInfo, string) (hyserver.UDPConn, error) {
 	return nil, errors.New("UDP forwarding disabled")
 }
 
-func (fixedOutbound) CheckUDP(string) error { return errors.New("UDP forwarding disabled") }
+func (fixedOutbound) CheckUDP(*hyserver.RequestInfo, string) error {
+	return errors.New("UDP forwarding disabled")
+}
 
 type oneConnFactory struct{ conn net.PacketConn }
 

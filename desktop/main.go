@@ -63,7 +63,12 @@ func (b *Bridge) startAgent() error {
 	if err != nil {
 		return err
 	}
-	cmd := exec.Command(filepath.Join(filepath.Dir(exe), "../Resources/runtime/bin/peerwayd"), "--state", b.recipient.State)
+	cmd := exec.Command(filepath.Join(filepath.Dir(exe), "../Resources/runtime/bin/peerwayd"), "--state", b.recipient.State, "--exit-on-stdin-close")
+	// Exec keeps the write end until Wait. A force quit also closes it,
+	// so the bundled daemon can drain its sessions without a shutdown hook.
+	if _, err := cmd.StdinPipe(); err != nil {
+		return err
+	}
 	if err = cmd.Start(); err != nil {
 		return err
 	}

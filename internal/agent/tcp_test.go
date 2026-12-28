@@ -104,12 +104,12 @@ func TestTargetEnforcement(t *testing.T) {
 	defer l.Close()
 	out := fixedOutbound{framed: true, target: l.Addr().String()}
 	for _, request := range []string{"", "other.invalid:80", out.target} {
-		if c, err := out.TCP(request); err == nil {
+		if c, err := out.TCP(nil, request); err == nil {
 			c.Close()
 			t.Fatal("accepted caller's destination")
 		}
 	}
-	if err := out.CheckUDP(syntheticTarget); err == nil {
+	if err := out.CheckUDP(nil, syntheticTarget); err == nil {
 		t.Fatal("UDP forwarding enabled")
 	}
 }

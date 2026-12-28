@@ -10,7 +10,7 @@ body:
     id: environment
     attributes:
       label: Peerway versions and platforms
-      placeholder: "Mac client and Unraid container, both 0.9.0-alpha.2"
+      placeholder: "Mac client and Unraid container, both 0.9.0-alpha.3"
     validations:
       required: true
   - type: dropdown
