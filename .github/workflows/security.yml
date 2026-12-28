@@ -1,0 +1,93 @@
+name: Security
+on:
+  schedule:
+    - cron: '17 7 * * 2'
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm install -g pnpm@10.34.10
+      - name: Audit both lockfiles
+        run: |
+          pnpm audit
+          pnpm --dir desktop/frontend audit
+      - name: Check agent and CLI
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          "$(go env GOPATH)/bin/govulncheck" ./...
+
+  desktop:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: desktop/go.mod
+          cache-dependency-path: |
+            go.sum
+            desktop/go.sum
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm install -g pnpm@10.34.10
+      - run: make desktop
+      - name: Scan the packaged app and agent
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          for binary in bin/Peerway.app/Contents/{MacOS/Peerway,Resources/runtime/bin/peerwayd}; do
+            "$(go env GOPATH)/bin/govulncheck" -mode=binary "$binary"
+          done
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: make image
+      - name: Scan runtime packages and binaries
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz -o trivy.tar.gz
+          echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy.tar.gz' | sha256sum -c -
+          tar xzf trivy.tar.gz trivy
+          ./trivy image --image-src docker --scanners vuln --severity HIGH,CRITICAL --exit-code 1 peerway:local
+
+  scorecard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      checks: read
+      actions: read
+      issues: read
+      pull-requests: read
+    steps:
+      - name: Verify OpenSSF Scorecard
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://github.com/ossf/scorecard/releases/download/v5.7.0/scorecard_5.7.0_linux_amd64.tar.gz -o scorecard.tar.gz
+          echo '3b08ec0a8681806c3e744ec9210742a502c7d66f06f25523b70f7128738235d3  scorecard.tar.gz' | sha256sum -c -
+          tar xzf scorecard.tar.gz scorecard
+      - name: Assess repository practices
+        env:
+          GITHUB_AUTH_TOKEN: ${{ github.token }}
+        run: '"$RUNNER_TEMP/scorecard" --repo="github.com/$GITHUB_REPOSITORY" --show-details'
