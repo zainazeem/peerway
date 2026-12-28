@@ -4,7 +4,7 @@ COPY package.json pnpm-lock.yaml ./
 COPY patches/ ./patches/
 RUN npm install --global pnpm@10.34.10 && pnpm install --prod --frozen-lockfile
 
-FROM python:3.12-slim
+FROM python:3.15-slim
 RUN apt-get update && apt-get install -y --no-install-recommends iproute2 nftables libstdc++6 && rm -rf /var/lib/apt/lists/*
 WORKDIR /opt/peerway/lib/peerway
 COPY --from=deps /lab/node_modules ./node_modules
