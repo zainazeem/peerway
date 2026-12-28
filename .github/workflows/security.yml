@@ -21,6 +21,11 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: npm install -g pnpm@10.34.10
+      - name: Report the manually patched HyperDHT version
+        run: |
+          pinned=$(node -p 'require("./package.json").dependencies.hyperdht')
+          latest=$(npm view hyperdht dist-tags.latest)
+          echo "HyperDHT pinned at $pinned, latest $latest. See CONTRIBUTING.md for patch rebasing." >> "$GITHUB_STEP_SUMMARY"
       - name: Audit both lockfiles
         run: |
           pnpm audit
