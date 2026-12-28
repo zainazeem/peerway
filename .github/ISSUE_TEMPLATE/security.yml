@@ -1,6 +1,7 @@
 name: Security issue
 description: Report a suspected vulnerability publicly in GitHub Issues.
 title: "[Security] "
+labels: ["security"]
 body:
   - type: markdown
     attributes:
