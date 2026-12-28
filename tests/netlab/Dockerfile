@@ -1,4 +1,4 @@
-FROM node:24.24.0-trixie-slim AS deps
+FROM node:26.15.1-trixie-slim AS deps
 WORKDIR /lab
 COPY package.json pnpm-lock.yaml ./
 COPY patches/ ./patches/
