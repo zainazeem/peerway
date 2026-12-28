@@ -9,7 +9,7 @@ COPY cmd/ ./cmd/
 ARG VERSION=dev
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w -X peerway/internal/agent.version=$VERSION" -o /out/ ./cmd/...
 
-FROM node:24.24.0-trixie-slim AS sidecar
+FROM node:26.15.1-trixie-slim AS sidecar
 WORKDIR /runtime
 COPY package.json pnpm-lock.yaml ./
 COPY patches/ ./patches/
