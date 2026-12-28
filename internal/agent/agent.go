@@ -248,7 +248,11 @@ func supervise(ctx context.Context, db *sql.DB, dir string, cfg nodeConfig, d *d
 }
 
 func takeLock(dir, name string) (*os.File, error) {
-	f, err := os.OpenFile(filepath.Join(dir, name+".lock"), os.O_CREATE|os.O_RDWR, 0600)
+	// Lock names are single components, including the internal @ and ! prefixes.
+	if !filepath.IsLocal(name) || filepath.Base(name) != name || name == "." {
+		return nil, errors.New("invalid lock name")
+	}
+	f, err := os.OpenFile(filepath.Join(dir, name+".lock"), os.O_CREATE|os.O_RDWR|syscall.O_NOFOLLOW, 0600)
 	if err != nil {
 		return nil, err
 	}

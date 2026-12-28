@@ -145,7 +145,13 @@ func (d *daemon) execute(ctx context.Context, op string, q request) (string, err
 	case "host/list":
 		return d.hosting()
 	case "host/test":
-		return testTarget(ctx, q.Target)
+		// Treat the supplied target only as a stale-selection check. Both
+		// local API clients and remote controllers probe the stored destination.
+		target, err := targetFor(d.db, q.Name)
+		if err != nil || target != q.Target {
+			return "", errors.New("save the service before testing it on the host")
+		}
+		return testTarget(ctx, target)
 	case "host/delete", "host/update":
 		return "", d.changeService(q, op == "host/update")
 	case "host/revoke":

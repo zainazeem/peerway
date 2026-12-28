@@ -54,7 +54,7 @@ func (d *daemon) authorizedOperation(ctx context.Context, id, peer, op string, q
 		return "", errors.New("controller unavailable")
 	}
 	switch op {
-	case "host/mapping-limit", "host/list", "host/delete", "host/revoke", "invite/cancel":
+	case "host/mapping-limit", "host/list", "host/test", "host/delete", "host/revoke", "invite/cancel":
 	case "host/update":
 		if !loopbackTarget(q.Replacement) {
 			return "", errors.New("use a loopback IP on the remote host, such as 127.0.0.1")
@@ -62,11 +62,6 @@ func (d *daemon) authorizedOperation(ctx context.Context, id, peer, op string, q
 	case "service/add":
 		if !loopbackTarget(q.Target) {
 			return "", errors.New("use a loopback IP on the remote host, such as 127.0.0.1")
-		}
-	case "host/test":
-		target, err := targetFor(d.db, q.Name)
-		if err != nil || target != q.Target {
-			return "", errors.New("save the service before testing it on the remote host")
 		}
 	case "invite/create":
 		if q.Target == "" || !strings.HasPrefix(q.ID, "share-") || !routeName.MatchString(q.ID) {

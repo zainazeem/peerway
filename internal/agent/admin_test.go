@@ -96,3 +96,27 @@ func TestAdminExpiryAndCancel(t *testing.T) {
 		}
 	}
 }
+
+func TestDropAdminRejectsMalformedStoredID(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "state")
+	d := &daemon{dir: dir, db: testDB(t, dir)}
+	link, err := d.issueAdmin(request{Host: "NAS"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	inv, err := readAdmin(link)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const invalid = "admin-bad name"
+	if _, err = d.db.Exec("UPDATE admins SET id=? WHERE id=?", invalid, inv.Service); err != nil {
+		t.Fatal(err)
+	}
+	if err = d.dropAdmin(invalid, "host"); err == nil {
+		t.Fatal("malformed administrator ID accepted")
+	}
+	var state string
+	if err = d.db.QueryRow("SELECT state FROM admins WHERE id=?", invalid).Scan(&state); err != nil || state != "pending" {
+		t.Fatal("invalid request changed state", state, err)
+	}
+}

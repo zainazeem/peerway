@@ -178,6 +178,9 @@ func (d *daemon) adminList() (string, error) {
 	return b.String(), rows.Err()
 }
 func (d *daemon) dropAdmin(id, role string) error {
+	if !routeName.MatchString(id) || !strings.HasPrefix(id, "admin-") {
+		return errors.New("invalid administrator ID")
+	}
 	d.adminMu.Lock()
 	res, err := d.db.Exec("UPDATE admins SET state='revoked',seed=NULL,digest=NULL WHERE id=? AND role=? AND state IN ('active','pending')", id, role)
 	d.adminMu.Unlock()

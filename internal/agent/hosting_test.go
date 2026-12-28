@@ -125,3 +125,58 @@ func TestTargetProbe(t *testing.T) {
 		}
 	}
 }
+
+func TestProbeAuthority(t *testing.T) {
+	d := &daemon{db: testDB(t, filepath.Join(t.TempDir(), "state"))}
+	hits := make(chan string, 10)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits <- r.Method
+		http.Redirect(w, r, "/unexpected", http.StatusFound)
+	}))
+	defer srv.Close()
+	probe := func(q request) error {
+		_, err := d.execute(context.Background(), "host/test", q)
+		return err
+	}
+	if err := addService(d.db, "Demo", srv.URL); err != nil {
+		t.Fatal(err)
+	}
+	if err := probe(request{Name: "Demo", Target: srv.URL}); err != nil {
+		t.Fatal(err)
+	}
+	if len(hits) != 1 || <-hits != "HEAD" {
+		t.Fatal("expected exactly one HEAD request")
+	}
+	for _, q := range []request{{Target: srv.URL}, {Name: "Unknown", Target: srv.URL}, {Name: "Demo", Target: srv.URL + "/"}, {Name: "Demo"}} {
+		if probe(q) == nil {
+			t.Errorf("accepted an unbound probe for %q", q.Name)
+		}
+	}
+	if _, err := (LocalHost{controller: true}).Test("http", srv.URL); err == nil {
+		t.Fatal("controller preview accepted")
+	}
+	if len(hits) != 0 {
+		t.Fatal("unbound request reached service")
+	}
+	// The Mac's local form still supports Test before Save without a daemon.
+	local := LocalHost{State: t.TempDir()}
+	if _, err := local.Test("http", srv.URL); err != nil {
+		t.Fatal(err)
+	}
+	if len(hits) != 1 || <-hits != "HEAD" {
+		t.Fatal("unexpected preview request")
+	}
+	addr := srv.Listener.Addr().String()
+	if err := addService(d.db, "Tcp", addr); err != nil {
+		t.Fatal(err)
+	}
+	if err := probe(request{Name: "Tcp", Target: addr}); err != nil {
+		t.Fatal(err)
+	}
+	if err := probe(request{Name: "Demo", Target: addr}); err == nil {
+		t.Fatal("mismatched TCP target accepted")
+	}
+	if _, err := local.Test("tcp", addr); err != nil {
+		t.Fatal(err)
+	}
+}

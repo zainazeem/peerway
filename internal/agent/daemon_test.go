@@ -127,3 +127,23 @@ func TestHostMappingLimit(t *testing.T) {
 		t.Fatal("invalid config accepted")
 	}
 }
+
+func TestLockNameBoundary(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, "nested"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	file, err := takeLock(dir, "nested/name")
+	if err == nil {
+		file.Close()
+		t.Fatal("opened a nested lock")
+	}
+	if err := os.Symlink("other.lock", filepath.Join(dir, "agent.lock")); err != nil {
+		t.Fatal(err)
+	}
+	file, err = takeLock(dir, "agent")
+	if err == nil {
+		file.Close()
+		t.Fatal("followed a symlink")
+	}
+}

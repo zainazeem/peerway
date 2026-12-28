@@ -116,6 +116,7 @@ def test(folder):
         remote("service/add", name="Demo", target=target)
         remote("host/update", name="Demo", target=target, replacement="127.0.0.1:12345")
         remote("host/update", name="Demo", target="127.0.0.1:12345", replacement=target)
+        remote("host/test", name="Demo", target=target + "/", fail=True)
         assert "200" in remote("host/test", name="Demo", target=target)
         print("PASS Noise-only pairing, isolation and remote service test", flush=True)
         for p in (h, c):
