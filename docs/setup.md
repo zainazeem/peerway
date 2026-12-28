@@ -1,6 +1,36 @@
 # Setup and operations
 
-Use the [alpha release](https://github.com/zainazeem/peerway/releases/tag/v0.9.0-alpha.2) for the application, Linux packages and SHA256SUMS. Compare each downloaded file with its matching entry. Checksums detect file corruption. They cannot independently establish who built a release.
+Use the [alpha release](https://github.com/zainazeem/peerway/releases/tag/v0.9.0-alpha.3) for the application, Linux packages and SHA256SUMS. Compare each downloaded file with its matching entry. Checksums detect file corruption. They cannot independently establish who built a release.
+
+## Verify downloads
+
+Download the package and `SHA256SUMS` from the same release. With a current [GitHub CLI](https://cli.github.com/) signed in, verify the build provenance before opening or extracting the file. Substitute your downloaded filename for the ZIP when using Linux.
+
+```sh
+file=Peerway-macOS-arm64.zip
+for asset in "$file" SHA256SUMS; do
+  gh attestation verify "$asset" -R zainazeem/peerway \
+    --signer-workflow zainazeem/peerway/.github/workflows/containers.yml \
+    --source-ref refs/tags/v0.9.0-alpha.3 || break
+done
+shasum -a 256 "$file"
+```
+
+Check that both verifications succeed and the printed hash matches the filename in `SHA256SUMS`. Stop on any mismatch. GitHub provenance identifies the build workflow and source. It does not replace Apple notarization.
+
+For containers, verify the multi-platform image with [Cosign](https://docs.sigstore.dev/cosign/verifying/verify/). Download `containers.txt` from the release and use the verified digest for deployment.
+
+```sh
+gh attestation verify containers.txt -R zainazeem/peerway \
+  --signer-workflow zainazeem/peerway/.github/workflows/containers.yml \
+  --source-ref refs/tags/v0.9.0-alpha.3 &&
+cosign verify --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-identity https://github.com/zainazeem/peerway/.github/workflows/containers.yml@refs/tags/v0.9.0-alpha.3 \
+  "$(cat containers.txt)" &&
+docker pull "$(cat containers.txt)"
+```
+
+The `.spdx.json` files inventory detected components for each package and image. The Mac inventory also includes locked frontend build inputs.
 
 ## macOS
 
@@ -18,7 +48,7 @@ A Mac hosting a service needs to stay awake and connected. An administrator’s 
 
 ## Unraid
 
-Use the [container template](../packaging/unraid/peerway.xml) as a reference for **Docker → Add Container**. Select host networking, use `ghcr.io/zainazeem/peerway:0.9.0-alpha.2`, and map a dedicated private directory to `/state` with read/write access. Prepare a new directory for UID and GID 1000 before launching. For an existing installation, reuse its actual private state directory.
+Use the [container template](../packaging/unraid/peerway.xml) as a reference for **Docker → Add Container**. Select host networking, use `ghcr.io/zainazeem/peerway:0.9.0-alpha.3`, and map a dedicated private directory to `/state` with read/write access. Prepare a new directory for UID and GID 1000 before launching. For an existing installation, reuse its actual private state directory.
 
 ```sh
 install -d -m 700 -o 1000 -g 1000 /mnt/user/appdata/peerway/state

@@ -4,7 +4,7 @@
   "type": "module",
   "packageManager": "pnpm@10.34.10",
   "dependencies": {
-    "b4a": "1.7.3",
+    "b4a": "1.9.1",
     "bare-process": "4.5.1",
     "hyperdht": "6.33.1"
   },

@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.9.0-alpha.3](https://github.com/zainazeem/peerway/releases/tag/v0.9.0-alpha.3)
+
+- Force-quitting the Mac app now stops its bundled agent and networking helper. The app recovers when the agent crashes.
+- Added [verifiable builds](docs/setup.md#verify-downloads), signed multi-platform images and SPDX inventories. The Apple silicon app remains ad-hoc signed and unnotarized.
+- Restricted lock file handling and limited daemon service tests to saved destinations.
+- Updated Go, Hysteria, the desktop dependencies and build tools. Pinned Docker build images by digest.
+- Added regression coverage for invitations, configuration, controller permissions, TCP framing and Mac process cleanup.
+
+[Compare releases](https://github.com/zainazeem/peerway/compare/v0.9.0-alpha.2...v0.9.0-alpha.3) · [Upgrade instructions](docs/setup.md#state-and-upgrades)
+
 ## [0.9.0-alpha.2](https://github.com/zainazeem/peerway/releases/tag/v0.9.0-alpha.2)
 
 - Web addresses include the service and host names. Older bookmarks still work. Browsers treat the new address as a separate site, so you may need to sign in again.

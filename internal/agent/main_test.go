@@ -47,10 +47,10 @@ func TestPinAndFixedTarget(t *testing.T) {
 		t.Fatal("pin check failed", err)
 	}
 	out := fixedOutbound{target: "127.0.0.1:1"}
-	if _, err := out.TCP("other:80"); err == nil || err.Error() != "destination \"other:80\" rejected" {
+	if _, err := out.TCP(nil, "other:80"); err == nil || err.Error() != "destination \"other:80\" rejected" {
 		t.Fatal(err)
 	}
-	if _, err := out.UDP(syntheticTarget); err == nil {
+	if _, err := out.UDP(nil, syntheticTarget); err == nil {
 		t.Fatal("UDP allowed")
 	}
 }

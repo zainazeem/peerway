@@ -80,6 +80,11 @@ func loadConfig(path string, required bool) (nodeConfig, error) {
 		return cfg, err
 	}
 	defer f.Close()
+	return decodeConfig(f, path, cfg)
+}
+
+func decodeConfig(f io.Reader, path string, cfg nodeConfig) (nodeConfig, error) {
+	var err error
 	var raw fileConfig
 	if err := toml.NewDecoder(f).DisallowUnknownFields().Decode(&raw); err != nil {
 		return cfg, fmt.Errorf("invalid configuration in %s: %w", path, err)
@@ -229,6 +234,7 @@ func Daemon(ctx context.Context, args []string) error {
 	local := fs.Bool("local", false, "isolated loopback tests only")
 	bootstrap := fs.String("dht-bootstrap", "", "comma-separated DHT bootstrap servers")
 	idle := fs.Duration("idle", 0, "session idle interval")
+	watch := fs.Bool("exit-on-stdin-close", false, "exit when the supervising desktop closes its pipe")
 	show := fs.Bool("version", false, "print version")
 	if err := fs.Parse(args); err != nil {
 		if err == flag.ErrHelp {
@@ -286,6 +292,15 @@ func Daemon(ctx context.Context, args []string) error {
 	}
 	defer lock.Close()
 	d := &daemon{logger: slog.New(slog.NewJSONHandler(os.Stderr, nil)), db: db, dir: dir, cfg: cfg, started: time.Now(), enrolling: make(chan struct{}, 1)}
+	if *watch {
+		child, cancel := context.WithCancel(ctx)
+		defer cancel()
+		go func() {
+			_, _ = io.Copy(io.Discard, os.Stdin)
+			cancel()
+		}()
+		ctx = child
+	}
 	return d.serve(ctx)
 }
 
