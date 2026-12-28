@@ -171,7 +171,12 @@ func (h LocalHost) Test(kind, target string) (string, error) {
 	if err := validateTarget(kind, target); err != nil {
 		return "", err
 	}
-	return h.call("host/test", request{Target: target})
+	// Only the local desktop can preview an unsaved target. Remote
+	// controllers must supply the saved name via Controller.Test.
+	if h.controller {
+		return "", errors.New("a local preview cannot test a remote service")
+	}
+	return testTarget(context.Background(), target)
 }
 func (h LocalHost) Add(name, kind, target string) error {
 	if err := validateTarget(kind, target); err != nil {
