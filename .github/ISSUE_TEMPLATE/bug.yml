@@ -1,0 +1,38 @@
+name: Bug report
+description: Report a reproducible problem with Peerway.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reports are public. Remove addresses, invitation links, QR codes, keys, tokens and private names. Use the [security form](https://github.com/zainazeem/peerway/issues/new?template=security.yml) for suspected vulnerabilities.
+  - type: input
+    id: environment
+    attributes:
+      label: Peerway versions and platforms
+      placeholder: "Mac client and Unraid container, both 0.9.0-alpha.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: path
+    attributes:
+      label: Network conditions
+      options:
+        - Same local network
+        - Different networks
+        - Switching networks
+        - Unknown or unrelated
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the service type and what happened on each device.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened instead?
+      description: Include any relevant error message after redacting private details.
+    validations:
+      required: true

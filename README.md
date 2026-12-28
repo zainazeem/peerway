@@ -1,12 +1,16 @@
-![Peerway — Share a service by invitation](docs/assets/peerway.svg)
+![Peerway — Self-hosting without public discoverability](docs/assets/peerway.svg)
 
 # Peerway
 
-**Share your self-hosted apps without publishing them to the internet.**
+[![Checks](https://github.com/zainazeem/peerway/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/zainazeem/peerway/actions/workflows/checks.yml) [![Release](https://img.shields.io/github/v/release/zainazeem/peerway?include_prereleases&label=release)](https://github.com/zainazeem/peerway/releases) [![License](https://img.shields.io/badge/license-MIT-4056d1)](LICENSE)
+
+[Install](#install) · [Share a service](#share-your-first-service) · [Mac client](#on-the-receiving-mac) · [Linux client](#on-the-receiving-linux-machine) · [Get help](SUPPORT.md)
+
+Share a self-hosted web app or TCP service by invitation. Only paired devices can reach it through Peerway.
 
 Want to share your home photo library with a family member? Send them a one-use invitation. They open the library through Peerway on their device. You can revoke that device’s access at any time.
 
-Each service invitation grants access to one web app or TCP service. Both devices run Peerway. You don’t need a public URL, port forwarding, a shared VPN, or a Peerway account.
+Both devices run Peerway. You don’t need a public URL, port forwarding, a shared VPN, or a Peerway account.
 
 **Public alpha · v0.9.0-alpha.2** · [Downloads and checksums](https://github.com/zainazeem/peerway/releases/tag/v0.9.0-alpha.2) · [Setup guide](docs/setup.md) · [Build and test](CONTRIBUTING.md)
 
@@ -122,8 +126,10 @@ Peerway includes the service and host names from the invitation, for example `ht
 ## Learn more
 
 - [Install, operate and troubleshoot Peerway](docs/setup.md)
-- [Build from source and run tests](CONTRIBUTING.md)
+- [See what changed](CHANGELOG.md)
+- [Understand the threat model](docs/threat-model.md)
+- [Contribute](CONTRIBUTING.md) · [Community conduct](CODE_OF_CONDUCT.md) · [Suggest a feature](https://github.com/zainazeem/peerway/issues/new?template=feature.yml)
 - [Reproduce network transitions in an isolated lab](tests/netlab/README.md)
-- [Report a public security issue](https://github.com/zainazeem/peerway/issues/new?template=security.yml) · [Reporting guidelines](SECURITY.md) · [Report a bug](https://github.com/zainazeem/peerway/issues)
+- [Report a public security issue](https://github.com/zainazeem/peerway/issues/new?template=security.yml) · [Reporting guidelines](SECURITY.md) · [Report a bug](https://github.com/zainazeem/peerway/issues/new?template=bug.yml)
 
 Peerway is available under the [MIT license](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.txt) for bundled components.

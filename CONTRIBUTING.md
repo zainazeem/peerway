@@ -24,3 +24,9 @@ The integration suite exercises temporary agents, isolated discovery, pairing, t
 The [network lab](tests/netlab/README.md) is optional. Use an SSH alias for a Docker-capable Linux machine you control. It exercises NAT, loss and roaming without changing your workstation’s network.
 
 Report bugs with the version, operating system, broad network conditions, steps to reproduce and expected behavior. Redact addresses and private identifiers. For suspected vulnerabilities, read the [reporting guidelines](SECURITY.md) and [open a public security issue](https://github.com/zainazeem/peerway/issues/new?template=security.yml).
+
+## Pull requests
+
+Read the [community guidelines](CODE_OF_CONDUCT.md). Start from the current `main` branch, keep each change focused and explain how you tested it. Include a regression test for a bug fix where possible. Use disposable services and sample data for screenshots and logs. The owner reviews changes before squash merging community contributions.
+
+For changes to pairing, networking or persistent state, check the [threat model](docs/threat-model.md) and explain any change in access. When upgrading HyperDHT, rebase the versioned patch under `patches/`, update the manifest and lockfile, then run `make integration paths`. Verify that the patch still applies on a clean install.
