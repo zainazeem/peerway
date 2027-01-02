@@ -27,7 +27,7 @@ COPY packaging/systemd/ /systemd/
 COPY packaging/config.toml /config.toml.example
 COPY LICENSE THIRD_PARTY_NOTICES.txt /
 
-FROM cgr.dev/chainguard/wolfi-base:latest@sha256:0832f44406b8c9adac5783a829e2cae1daa7a7f32f56e61135f13151995385fc AS headless
+FROM cgr.dev/chainguard/wolfi-base:latest@sha256:b21adfae7b9dbb0d111b082ad484b38ec007d86b3bdc5b67b2bdeafbeebb82d1 AS headless
 ARG VERSION=dev
 LABEL org.opencontainers.image.source="https://github.com/zainazeem/peerway" \
       org.opencontainers.image.title="Peerway" \
