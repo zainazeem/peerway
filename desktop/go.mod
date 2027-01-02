@@ -3,7 +3,7 @@ module peerway/desktop
 go 1.27.5
 
 require (
-	github.com/wailsapp/wails/v2 v2.17.4
+	github.com/wailsapp/wails/v2 v2.17.7
 	peerway v0.0.0
 )
 
